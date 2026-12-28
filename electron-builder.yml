@@ -1,0 +1,52 @@
+appId: app.localdrop.desktop
+productName: LocalDrop
+copyright: Copyright © LocalDrop
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: build/icon.png
+  artifactName: LocalDrop-${version}-${os}-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: LocalDrop
+portable:
+  artifactName: LocalDrop-${version}-portable.${ext}
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  icon: build/icon.png
+  category: public.app-category.utilities
+  artifactName: LocalDrop-${version}-${os}-${arch}.${ext}
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
+dmg:
+  artifactName: LocalDrop-${version}-${arch}.${ext}
+linux:
+  target:
+    - dir
+  icon: build/icon.png
+  category: Utility
