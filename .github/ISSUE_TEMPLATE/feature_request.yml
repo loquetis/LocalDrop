@@ -1,0 +1,74 @@
+name: Feature request
+description: Suggest an improvement for LocalDrop pairing, transfers, vault, or the desktop app
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement. Describe the family sharing problem you want LocalDrop to solve.
+  - type: input
+    id: version
+    attributes:
+      label: LocalDrop version
+      description: The version you are using, if applicable.
+      placeholder: "1.0.0"
+    validations:
+      required: false
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      description: Which platforms should this apply to?
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - All supported platforms
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Pairing and trusted family members
+        - Sending files and folders
+        - Transfers, queue, and resume
+        - Vault
+        - Discovery, LAN, public IP, or UPnP
+        - Settings
+        - Packaging and installers
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is difficult or missing today?
+      placeholder: After pairing, I cannot tell which family computer is currently reachable.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should LocalDrop do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have tried.
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Mockups, screenshots, or related issues.
+    validations:
+      required: false

@@ -1,0 +1,99 @@
+name: Bug report
+description: Report a problem with LocalDrop pairing, transfers, vault, or the desktop app
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please fill in as much detail as you can.
+        Do not use this form for security vulnerabilities; see the security policy instead.
+  - type: input
+    id: version
+    attributes:
+      label: LocalDrop version
+      description: The version shown in the app sidebar or in package.json.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      description: Where did you run LocalDrop?
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      description: For example Windows 11 24H2 or macOS 15.2.
+      placeholder: Windows 11 / macOS 15
+    validations:
+      required: false
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install or run LocalDrop?
+      options:
+        - Windows installer (NSIS)
+        - Windows portable
+        - macOS DMG
+        - macOS zip
+        - Built from source
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include pairing, sending, resume, vault, or settings steps if they apply.
+      placeholder: |
+        1. Open Family and create a pairing invite
+        2. Join from a second computer
+        3. Send a folder of photos
+        4. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: The drop should resume from the last verified chunk.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      placeholder: The transfer stayed in Needs retry after the peer came back online.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste relevant logs or error messages. Redact invite codes, fingerprints you do not want public, and file paths that reveal private data.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag and drop screenshots of the Send, Transfers, Vault, Family, or Settings screens if they help.
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Network setup (LAN vs public IP, UPnP), file sizes, or anything else that might matter.
+    validations:
+      required: false
