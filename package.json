@@ -1,6 +1,6 @@
 {
   "name": "localdrop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-cloud encrypted peer-to-peer family media and large file sharing with automatic resume",
   "main": "dist-electron/main.js",
   "author": "LocalDrop",

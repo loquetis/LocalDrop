@@ -63,6 +63,7 @@ export class LocalDropEngine {
   private discovered: DiscoveredPeer[] = [];
   private publicAddress: string | null = null;
   private upnpMapped = false;
+  private upnpExternalIp: string | null = null;
   private resumeTimer: NodeJS.Timeout | null = null;
   private sending = new Set<string>();
   private speed = new Map<string, { bytes: number; at: number; bps: number }>();
@@ -146,16 +147,16 @@ export class LocalDropEngine {
       addresses: listLanAddresses().map((host) => ({ host, port: this.server!.port })),
     });
 
-    if (this.settings.enablePublicIpLookup) {
-      this.publicAddress = this.settings.manualPublicHost || (await lookupPublicIp());
-    } else if (this.settings.manualPublicHost) {
-      this.publicAddress = this.settings.manualPublicHost;
-    }
+    await this.refreshPublicAddress();
 
     if (this.settings.enableUpnp) {
       const mapped = await mapUpnpPort(this.server.port);
       this.upnpMapped = mapped.mapped;
+      this.upnpExternalIp = mapped.externalIp;
       if (mapped.externalIp) this.publicAddress = mapped.externalIp;
+    } else {
+      this.upnpMapped = false;
+      this.upnpExternalIp = null;
     }
 
     if (this.settings.enableDiscovery) {
@@ -187,8 +188,12 @@ export class LocalDropEngine {
 
   async stop(): Promise<void> {
     if (this.resumeTimer) clearInterval(this.resumeTimer);
+    this.resumeTimer = null;
     this.discovery?.stop();
+    this.discovery = null;
     await this.server?.stop();
+    this.server = null;
+    this.client = null;
   }
 
   getStatus(): ServerStatus {
@@ -349,6 +354,9 @@ export class LocalDropEngine {
       next.vaultPath !== this.settings.vaultPath ||
       next.enableUpnp !== this.settings.enableUpnp ||
       next.enableDiscovery !== this.settings.enableDiscovery;
+    const refreshAddress =
+      next.enablePublicIpLookup !== this.settings.enablePublicIpLookup ||
+      next.manualPublicHost !== this.settings.manualPublicHost;
     this.settings = next;
     if (this.server) {
       this.server.deviceName = next.deviceName;
@@ -358,7 +366,23 @@ export class LocalDropEngine {
       await this.stop();
       await this.start();
     } else {
+      if (refreshAddress) {
+        await this.refreshPublicAddress();
+        if (this.upnpMapped && this.upnpExternalIp) {
+          this.publicAddress = this.upnpExternalIp;
+        }
+      }
       this.emitStatus();
+    }
+  }
+
+  private async refreshPublicAddress(): Promise<void> {
+    if (this.settings.enablePublicIpLookup) {
+      this.publicAddress = this.settings.manualPublicHost || (await lookupPublicIp());
+    } else if (this.settings.manualPublicHost) {
+      this.publicAddress = this.settings.manualPublicHost;
+    } else {
+      this.publicAddress = null;
     }
   }
 
@@ -543,7 +567,7 @@ export function defaultSettings(vaultPath: string): AppSettings {
     chunkSize: DEFAULT_CHUNK_SIZE,
     enableUpnp: true,
     enableDiscovery: true,
-    enablePublicIpLookup: true,
+    enablePublicIpLookup: false,
     manualPublicHost: '',
   };
 }
