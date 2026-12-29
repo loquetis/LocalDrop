@@ -41,3 +41,7 @@ Direct LAN addresses and public IP addresses are both supported. Optional UPnP c
 ## Privacy
 
 Transfers stay on devices you pair. LocalDrop does not use a cloud relay, does not compress media, and does not create expiring download links.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and submit pull requests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
