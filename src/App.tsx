@@ -30,7 +30,7 @@ const emptySnapshot: AppSnapshot = {
     chunkSize: 524288,
     enableUpnp: true,
     enableDiscovery: true,
-    enablePublicIpLookup: true,
+    enablePublicIpLookup: false,
     manualPublicHost: '',
   },
   peers: [],
@@ -98,7 +98,7 @@ export default function App() {
           <div className="logo">LD</div>
           <div>
             <strong>LocalDrop</strong>
-              <span>v1.0.0 · Family vault, no cloud</span>
+              <span>v1.0.1 · Family vault, no cloud</span>
           </div>
         </div>
         <nav>
@@ -130,6 +130,11 @@ export default function App() {
             <strong>{state.status.running ? 'Relay online' : 'Starting…'}</strong>
             <small>
               {state.status.lanAddresses[0] ?? '127.0.0.1'}:{state.status.port}
+            </small>
+            <small>
+              {state.settings.enablePublicIpLookup
+                ? `Public servers on · ${state.status.publicAddress ?? 'looking up IP'}`
+                : `Public servers off · LAN ${state.status.lanAddresses[0] ?? '127.0.0.1'}`}
             </small>
           </div>
         </div>
@@ -178,6 +183,12 @@ export default function App() {
             invite={invite}
             joinText={joinText}
             setJoinText={setJoinText}
+            settings={state.settings}
+            status={state.status}
+            onSaveSettings={async (settings) => {
+              await window.localdrop.updateSettings(settings);
+              await refresh();
+            }}
             onCreateInvite={async () => setInvite((await window.localdrop.createInvite()) as PairingInvite)}
             onCopy={async (text) => {
               await window.localdrop.copyText(text);
@@ -428,6 +439,9 @@ function FamilyView(props: {
   invite: PairingInvite | null;
   joinText: string;
   setJoinText: (value: string) => void;
+  settings: AppSettings;
+  status: AppSnapshot['status'];
+  onSaveSettings: (settings: AppSettings) => Promise<void>;
   onCreateInvite: () => void;
   onCopy: (text: string) => void;
   onJoin: () => void;
@@ -442,10 +456,28 @@ function FamilyView(props: {
           <p>Pair once with an invite. LocalDrop pins each device certificate so later drops stay private.</p>
         </div>
       </header>
+      <article className="card form" style={{ marginBottom: 16 }}>
+        <h2>This computer’s address</h2>
+        <p className="hint">
+          LAN {props.status.lanAddresses.join(', ') || 'none'} · Public {props.status.publicAddress ?? 'not set'} · Port{' '}
+          {props.status.port}
+        </p>
+        <PublicServersFields
+          settings={props.settings}
+          onChange={(next) => {
+            void props.onSaveSettings(next);
+          }}
+        />
+      </article>
       <div className="two">
         <article className="card">
           <h2>Invite someone</h2>
           <p>Share this QR code or copy the invite. It expires in 10 minutes.</p>
+          <p className="hint">
+            {props.settings.enablePublicIpLookup
+              ? 'Public servers are on, so invites can include the detected public IP when UPnP maps the port.'
+              : 'Public servers are off. Invites use the LAN IP unless you enter a public IP or hostname above.'}
+          </p>
           <button onClick={props.onCreateInvite}>Create pairing invite</button>
           {props.invite ? (
             <div className="invite">
@@ -591,22 +623,7 @@ function SettingsView(props: {
           />
           Discover family devices on the local network
         </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={draft.enablePublicIpLookup}
-            onChange={(event) => setDraft({ ...draft, enablePublicIpLookup: event.target.checked })}
-          />
-          Look up this home’s public IP for invites
-        </label>
-        <label className="field">
-          Manual public host
-          <input
-            value={draft.manualPublicHost}
-            onChange={(event) => setDraft({ ...draft, manualPublicHost: event.target.value })}
-            placeholder="Optional, if you already know the public IP"
-          />
-        </label>
+        <PublicServersFields settings={draft} onChange={setDraft} />
         <p className="hint">Certificate fingerprint: {formatFingerprint(props.status.fingerprint)}</p>
         <p className="hint">
           LAN {props.status.lanAddresses.join(', ') || 'none'} · Public {props.status.publicAddress ?? 'unknown'} · UPnP{' '}
@@ -617,6 +634,43 @@ function SettingsView(props: {
         </button>
       </div>
     </section>
+  );
+}
+
+function PublicServersFields({
+  settings,
+  onChange,
+}: {
+  settings: AppSettings;
+  onChange: (settings: AppSettings) => void;
+}) {
+  return (
+    <>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={settings.enablePublicIpLookup}
+          onChange={(event) => onChange({ ...settings, enablePublicIpLookup: event.target.checked })}
+        />
+        Use public servers to find my public IP (STUN + IP lookup)
+      </label>
+      <p className="hint">
+        Off by default. LocalDrop does not use STUN; turning this on lets the app ask api.ipify.org and api64.ipify.org
+        for this home’s public IP, matching LocalDrop 1.0.0. Leave it off to keep third-party lookups disabled.
+      </p>
+      <label className="field">
+        Public IP / hostname
+        <input
+          value={settings.manualPublicHost}
+          onChange={(event) => onChange({ ...settings, manualPublicHost: event.target.value })}
+          placeholder="Optional, for internet invites"
+        />
+      </label>
+      <p className="hint">
+        Internet peers need port forwarding to this computer’s relay port, or you can turn on public servers and UPnP.
+        Pairing on the same network uses the LAN IP.
+      </p>
+    </>
   );
 }
 

@@ -1,6 +1,12 @@
 import os from 'node:os';
 import https from 'node:https';
 
+/** Same public IP services LocalDrop 1.0.0 queried, in the same order. */
+export const PUBLIC_IP_LOOKUP_ENDPOINTS = [
+  'https://api.ipify.org?format=json',
+  'https://api64.ipify.org?format=json',
+] as const;
+
 export function listLanAddresses(): string[] {
   const nets = os.networkInterfaces();
   const addresses: string[] = [];
@@ -19,9 +25,21 @@ export function preferredLanAddress(): string {
   return listLanAddresses()[0] ?? '127.0.0.1';
 }
 
+/**
+ * LocalDrop uses TLS/WSS, not WebRTC. The equivalent of RTCPeerConnection
+ * iceServers is always empty: v1.0.0 never contacted STUN or TURN.
+ * Public IP discovery, when enabled, uses lookupPublicIp() instead.
+ */
+export function iceServersForPublicLookup(_usePublicServers: boolean): [] {
+  return [];
+}
+
+export function stunUrlsForPublicLookup(usePublicServers: boolean): string[] {
+  return iceServersForPublicLookup(usePublicServers);
+}
+
 export async function lookupPublicIp(timeoutMs = 3500): Promise<string | null> {
-  const endpoints = ['https://api.ipify.org?format=json', 'https://api64.ipify.org?format=json'];
-  for (const endpoint of endpoints) {
+  for (const endpoint of PUBLIC_IP_LOOKUP_ENDPOINTS) {
     try {
       const ip = await fetchJsonIp(endpoint, timeoutMs);
       if (ip) return ip;
