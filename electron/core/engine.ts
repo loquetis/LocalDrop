@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { DEFAULT_CHUNK_SIZE, clampChunkSize } from './chunking';
 import { collectLocalFiles, toFileEntries, type LocalFileRef } from './files';
 import { ensureDir, readJsonFile, writeJsonFile } from './json-store';
-import { listLanAddresses, lookupPublicIp, preferredLanAddress } from './network';
+import { listLanAddresses, preferredLanAddress, resolvePublicAddress } from './network';
 import { parsePairingInvite } from './pairing';
 import { TransferClient, type LocalSendFile } from './transfer-client';
 import { TransferServer } from './transfer-server';
@@ -146,11 +146,7 @@ export class LocalDropEngine {
       addresses: listLanAddresses().map((host) => ({ host, port: this.server!.port })),
     });
 
-    if (this.settings.enablePublicIpLookup) {
-      this.publicAddress = this.settings.manualPublicHost || (await lookupPublicIp());
-    } else if (this.settings.manualPublicHost) {
-      this.publicAddress = this.settings.manualPublicHost;
-    }
+    this.publicAddress = await resolvePublicAddress(this.settings);
 
     if (this.settings.enableUpnp) {
       const mapped = await mapUpnpPort(this.server.port);
@@ -358,6 +354,7 @@ export class LocalDropEngine {
       await this.stop();
       await this.start();
     } else {
+      this.publicAddress = await resolvePublicAddress(this.settings);
       this.emitStatus();
     }
   }
@@ -543,7 +540,7 @@ export function defaultSettings(vaultPath: string): AppSettings {
     chunkSize: DEFAULT_CHUNK_SIZE,
     enableUpnp: true,
     enableDiscovery: true,
-    enablePublicIpLookup: true,
+    enablePublicIpLookup: false,
     manualPublicHost: '',
   };
 }

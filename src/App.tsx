@@ -30,7 +30,7 @@ const emptySnapshot: AppSnapshot = {
     chunkSize: 524288,
     enableUpnp: true,
     enableDiscovery: true,
-    enablePublicIpLookup: true,
+    enablePublicIpLookup: false,
     manualPublicHost: '',
   },
   peers: [],
@@ -98,7 +98,7 @@ export default function App() {
           <div className="logo">LD</div>
           <div>
             <strong>LocalDrop</strong>
-              <span>v1.0.0 · Family vault, no cloud</span>
+              <span>v1.0.1 · Family vault, no cloud</span>
           </div>
         </div>
         <nav>
@@ -176,6 +176,11 @@ export default function App() {
             peers={state.peers}
             discovered={state.discovered}
             invite={invite}
+            publicLookup={state.settings.enablePublicIpLookup}
+            onTogglePublicLookup={async (enabled) => {
+              await window.localdrop.updateSettings({ ...state.settings, enablePublicIpLookup: enabled });
+              await refresh();
+            }}
             joinText={joinText}
             setJoinText={setJoinText}
             onCreateInvite={async () => setInvite((await window.localdrop.createInvite()) as PairingInvite)}
@@ -426,6 +431,8 @@ function FamilyView(props: {
   peers: TrustedPeer[];
   discovered: AppSnapshot['discovered'];
   invite: PairingInvite | null;
+  publicLookup: boolean;
+  onTogglePublicLookup: (enabled: boolean) => void;
   joinText: string;
   setJoinText: (value: string) => void;
   onCreateInvite: () => void;
@@ -446,6 +453,15 @@ function FamilyView(props: {
         <article className="card">
           <h2>Invite someone</h2>
           <p>Share this QR code or copy the invite. It expires in 10 minutes.</p>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={props.publicLookup}
+              onChange={(event) => props.onTogglePublicLookup(event.target.checked)}
+            />
+            Use public servers to find my public IP (STUN + IP lookup)
+          </label>
+          <p className="hint">Off by default. Internet invites use a LAN address unless this is on or you set a manual public host.</p>
           <button onClick={props.onCreateInvite}>Create pairing invite</button>
           {props.invite ? (
             <div className="invite">
@@ -597,7 +613,7 @@ function SettingsView(props: {
             checked={draft.enablePublicIpLookup}
             onChange={(event) => setDraft({ ...draft, enablePublicIpLookup: event.target.checked })}
           />
-          Look up this home’s public IP for invites
+          Use public servers to find my public IP (STUN + IP lookup)
         </label>
         <label className="field">
           Manual public host

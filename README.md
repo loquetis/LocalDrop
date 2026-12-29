@@ -38,6 +38,8 @@ npm run dist
 
 Direct LAN addresses and public IP addresses are both supported. Optional UPnP can map the relay port on the home router.
 
+**Use public servers to find my public IP (STUN + IP lookup)** is off by default. LocalDrop does not contact public IP lookup services unless you turn that setting on. When it is on, LocalDrop looks up the public IP the same way it did before. You can also type a public IP or hostname yourself.
+
 ## Privacy
 
 Transfers stay on devices you pair. LocalDrop does not use a cloud relay, does not compress media, and does not create expiring download links.
