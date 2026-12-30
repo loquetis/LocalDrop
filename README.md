@@ -58,3 +58,7 @@ See [CHANGELOG.md](CHANGELOG.md). Current version: **1.0.1**.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and submit pull requests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
